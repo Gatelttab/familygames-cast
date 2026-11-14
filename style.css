@@ -1,0 +1,114 @@
+/* FamilyGames TV — mêmes couleurs que l'app (indigo #5C6BC0) et mêmes polices (Fredoka / Nunito). */
+:root {
+  --seed: #5C6BC0;
+  --bg: #12131C;
+  --surface: #1E2030;
+  --on-bg: #E4E1EC;
+  --muted: #A9A8BF;
+  --gold: #FFC94D;
+  --danger: #FF6B6B;
+  --team: var(--seed);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: radial-gradient(circle at 50% 0%, #2A2F5A 0%, var(--bg) 60%);
+  color: var(--on-bg);
+  font-family: 'Nunito', sans-serif;
+  overflow: hidden;
+}
+
+/* Marges de sécurité TV (~5 %) */
+#app { position: absolute; inset: 5vh 5vw; }
+
+.screen { display: none; position: absolute; inset: 0; flex-direction: column; }
+.screen.active { display: flex; }
+
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 4.5vh;
+}
+.topbar .round { color: var(--muted); }
+
+.center {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 3vh;
+}
+
+/* Attente */
+#screen-idle { align-items: center; justify-content: center; gap: 4vh; }
+.logo { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14vh; }
+.logo span { color: var(--seed); }
+.subtitle { font-size: 5vh; color: var(--muted); }
+
+/* Annonce */
+.team-badge {
+  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 12vh;
+  padding: 2vh 6vw; border-radius: 6vh; background: var(--team); color: #fff;
+  text-shadow: 0 0.4vh 1vh rgba(0, 0, 0, 0.35);
+}
+.announce { font-family: 'Fredoka', sans-serif; font-size: 7vh; }
+.hint { font-size: 3.6vh; color: var(--muted); }
+
+/* Tour en cours */
+.team-strip {
+  padding: 1vh 2.5vw; border-radius: 4vh; background: var(--team); color: #fff;
+  text-shadow: 0 0.3vh 0.8vh rgba(0, 0, 0, 0.35);
+}
+.timer {
+  min-width: 18vh; text-align: center; font-size: 9vh; font-weight: 700;
+  padding: 0.5vh 2vw; border-radius: 3vh; background: var(--surface);
+  transition: color 0.2s, transform 0.2s;
+}
+.timer.warning { color: var(--danger); transform: scale(1.12); }
+
+.level { font-size: 4vh; color: var(--gold); letter-spacing: 1vh; }
+.card {
+  max-width: 85vw; padding: 5vh 5vw; border-radius: 4vh;
+  background: var(--surface); border: 0.6vh solid var(--team);
+  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14vh; line-height: 1.1;
+  box-shadow: 0 2vh 6vh rgba(0, 0, 0, 0.45);
+}
+.card.medium { font-size: 10vh; }
+.card.long { font-size: 7vh; }
+.card.small { font-size: 7vh; border-color: var(--muted); }
+.counters { font-size: 4vh; color: var(--muted); }
+
+.pause-overlay {
+  display: none; position: absolute; inset: 12vh 0 14vh 0;
+  align-items: center; justify-content: center;
+  background: rgba(18, 19, 28, 0.92); border-radius: 4vh;
+  font-family: 'Fredoka', sans-serif; font-size: 14vh;
+}
+.paused .pause-overlay { display: flex; }
+
+.big-title { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 11vh; }
+
+/* Scores */
+.scores { display: flex; justify-content: center; gap: 2vw; flex-wrap: wrap; }
+.score {
+  display: flex; align-items: center; gap: 1.2vw;
+  padding: 1.2vh 2vw; border-radius: 3vh; background: var(--surface);
+  font-size: 3.8vh; border-left: 1.2vh solid var(--c);
+}
+.score b { font-family: 'Fredoka', sans-serif; font-size: 4.6vh; }
+.score.current { outline: 0.4vh solid var(--c); }
+
+/* Résultats */
+.ranking { list-style: none; display: flex; flex-direction: column; gap: 2vh; min-width: 55vw; }
+.ranking li {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 2vh 3vw; border-radius: 3vh; background: var(--surface);
+  font-family: 'Fredoka', sans-serif; font-size: 6vh; border-left: 1.6vh solid var(--c);
+}
+.ranking li:first-child { font-size: 7.5vh; box-shadow: 0 0 4vh rgba(255, 201, 77, 0.35); }
+.winner { color: var(--gold); }
+
+/* Mode démo (navigateur) */
+.demo-bar {
+  position: fixed; bottom: 1vh; left: 50%; transform: translateX(-50%);
+  font-size: 2vh; color: var(--muted); background: var(--surface);
+  padding: 0.6vh 1.5vw; border-radius: 2vh;
+}

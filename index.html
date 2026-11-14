@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>FamilyGames TV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- SDK Google Cast Web Receiver (CAF v3) -->
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+</head>
+<body>
+  <main id="app">
+
+    <!-- Attente / préparation -->
+    <section id="screen-idle" class="screen active">
+      <div class="logo">Family<span>Games</span></div>
+      <p id="idle-text" class="subtitle">En attente de la partie…</p>
+    </section>
+
+    <!-- Annonce du tour -->
+    <section id="screen-ready" class="screen">
+      <header class="topbar"><span class="game"></span><span class="round"></span></header>
+      <div class="center">
+        <div class="team-badge team-name"></div>
+        <p class="announce"><span class="performer"></span></p>
+        <p class="hint">Prépare-toi… l'équipe qui devine tourne le dos à l'écran !</p>
+      </div>
+      <footer class="scores"></footer>
+    </section>
+
+    <!-- Tour en cours -->
+    <section id="screen-playing" class="screen">
+      <header class="topbar">
+        <span class="team-strip"><span class="team-name"></span> · <span class="performer"></span></span>
+        <span class="timer">--</span>
+      </header>
+      <div class="center">
+        <div class="level"></div>
+        <div class="card"></div>
+        <div class="counters"></div>
+      </div>
+      <div class="pause-overlay">⏸ Pause</div>
+      <footer class="scores"></footer>
+    </section>
+
+    <!-- Temps écoulé -->
+    <section id="screen-timeUp" class="screen">
+      <header class="topbar"><span class="game"></span><span class="round"></span></header>
+      <div class="center">
+        <div class="big-title">⏰ Temps écoulé !</div>
+        <div class="card small"></div>
+        <p class="hint">La dernière carte a-t-elle été trouvée ?</p>
+        <div class="counters"></div>
+      </div>
+      <footer class="scores"></footer>
+    </section>
+
+    <!-- Résultats -->
+    <section id="screen-results" class="screen">
+      <header class="topbar"><span class="game"></span><span>Résultats</span></header>
+      <div class="center">
+        <div class="big-title winner"></div>
+        <ol class="ranking"></ol>
+      </div>
+    </section>
+
+  </main>
+  <script src="receiver.js"></script>
+</body>
+</html>
