@@ -21,9 +21,10 @@ html, body {
 }
 
 /* Marges de sécurité TV (~5 %) */
-#app { position: absolute; inset: 5vh 5vw; }
+/* top/right/bottom/left plutôt que `inset` : compatible avec le navigateur des anciens Chromecast */
+#app { position: absolute; top: 5vh; bottom: 5vh; left: 5vw; right: 5vw; }
 
-.screen { display: none; position: absolute; inset: 0; flex-direction: column; }
+.screen { display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; flex-direction: column; }
 .screen.active { display: flex; }
 
 .topbar {
@@ -77,7 +78,7 @@ html, body {
 .counters { font-size: 4vh; color: var(--muted); }
 
 .pause-overlay {
-  display: none; position: absolute; inset: 12vh 0 14vh 0;
+  display: none; position: absolute; top: 12vh; right: 0; bottom: 14vh; left: 0;
   align-items: center; justify-content: center;
   background: rgba(18, 19, 28, 0.92); border-radius: 4vh;
   font-family: 'Fredoka', sans-serif; font-size: 14vh;

@@ -21,6 +21,14 @@ let state = { screen: 'idle' };
 let deadline = 0;      // performance.now() à laquelle le chrono atteint 0
 let frozenMillis = 0;  // temps restant affiché quand le chrono est en pause
 
+// Anciens Chromecast (navigateur intégré ancien) : replaceChildren n'existe qu'à partir de Chrome 86.
+if (!Element.prototype.replaceChildren) {
+  Element.prototype.replaceChildren = function (...nodes) {
+    while (this.firstChild) this.removeChild(this.firstChild);
+    this.append(...nodes);
+  };
+}
+
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
