@@ -106,6 +106,45 @@ html, body {
 .ranking li:first-child { font-size: 7.5vh; box-shadow: 0 0 4vh rgba(255, 201, 77, 0.35); }
 .winner { color: var(--gold); }
 
+/* Résultats d'un jeu : classement du jeu + classement de la partie côte à côte */
+.columns { display: flex; gap: 4vw; align-items: flex-start; justify-content: center; }
+.column { display: flex; flex-direction: column; gap: 2vh; align-items: stretch; }
+.column-title { font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 4.5vh; color: var(--muted); text-align: center; }
+.with-totals .ranking { min-width: 38vw; }
+.with-totals .ranking li { font-size: 4.6vh; padding: 1.6vh 2vw; }
+.with-totals .ranking li:first-child { font-size: 5.4vh; }
+
+/* Classement de la partie : jusqu'à 6 équipes / joueurs lisibles */
+#screen-scoreboard .ranking li { font-size: 5vh; padding: 1.5vh 3vw; }
+#screen-scoreboard .ranking li:first-child { font-size: 6vh; }
+
+/* Podium final */
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 2vw; }
+.step { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; width: 22vw; animation: rise 0.9s ease-out both; }
+.step-name {
+  font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 5vh; text-align: center;
+  max-width: 22vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.step-block {
+  width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 2vh; gap: 1vh; border-radius: 3vh 3vh 0 0;
+  background: linear-gradient(180deg, var(--c), rgba(30, 32, 48, 0.95));
+  box-shadow: 0 2vh 6vh rgba(0, 0, 0, 0.45);
+}
+.step-medal { font-size: 9vh; line-height: 1; }
+.step-points { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 5vh; color: #fff; text-shadow: 0 0.4vh 1vh rgba(0, 0, 0, 0.4); }
+.place-1 .step-block { height: 34vh; }
+.place-2 .step-block { height: 25vh; }
+.place-3 .step-block { height: 18vh; }
+.place-1 { animation-delay: 0.6s; }
+.place-2 { animation-delay: 0.3s; }
+.place-1 .step-name { color: var(--gold); font-size: 6vh; }
+#screen-podium .center { gap: 2.5vh; }
+#screen-podium .winner { font-size: 8vh; text-align: center; }
+#screen-podium .rest-ranking { min-width: 50vw; }
+#screen-podium .rest-ranking li, #screen-podium .rest-ranking li:first-child { font-size: 4vh; padding: 1.2vh 2.5vw; box-shadow: none; }
+@keyframes rise { from { transform: translateY(12vh); opacity: 0; } to { transform: none; opacity: 1; } }
+
 /* Mode démo (navigateur) */
 .demo-bar {
   position: fixed; bottom: 1vh; left: 50%; transform: translateX(-50%);

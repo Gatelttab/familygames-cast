@@ -58,12 +58,41 @@
       <footer class="scores"></footer>
     </section>
 
-    <!-- Résultats -->
+    <!-- Résultats d'un jeu -->
     <section id="screen-results" class="screen">
       <header class="topbar"><span class="game"></span><span>Résultats</span></header>
       <div class="center">
         <div class="big-title winner"></div>
-        <ol class="ranking"></ol>
+        <div class="columns">
+          <div class="column">
+            <h2 class="column-title game"></h2>
+            <ol class="ranking game-ranking"></ol>
+          </div>
+          <div class="column totals-column">
+            <h2 class="column-title">🏆 Classement de la partie</h2>
+            <ol class="ranking totals-ranking"></ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Classement de la partie (entre deux jeux) -->
+    <section id="screen-scoreboard" class="screen">
+      <header class="topbar"><span class="session-name"></span><span class="games-played"></span></header>
+      <div class="center">
+        <div class="big-title">🏆 Classement de la partie</div>
+        <ol class="ranking totals-ranking"></ol>
+        <p class="hint next-game"></p>
+      </div>
+    </section>
+
+    <!-- Podium final -->
+    <section id="screen-podium" class="screen">
+      <header class="topbar"><span class="session-name"></span><span class="games-played"></span></header>
+      <div class="center">
+        <div class="big-title winner"></div>
+        <div class="podium"></div>
+        <ol class="ranking rest-ranking"></ol>
       </div>
     </section>
 

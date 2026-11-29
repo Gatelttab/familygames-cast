@@ -33,7 +33,7 @@ function setText(root, sel, text) {
 // ---------------------------------------------------------------------------
 
 function render(next) {
-  state = Object.assign({ screen: 'idle', scores: [] }, next);
+  state = Object.assign({ screen: 'idle', scores: [], totals: [] }, next);
   const screenId = 'screen-' + state.screen;
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === screenId));
   const root = document.getElementById(screenId) || document.getElementById('screen-idle');
@@ -47,14 +47,19 @@ function render(next) {
   setText(root, '.round', state.totalRounds > 1 ? `Manche ${state.round} / ${state.totalRounds}` : '');
   setText(root, '.team-name', state.teamName || '');
   setText(root, '.counters', counters());
+  setText(root, '.session-name', state.sessionName || '');
+  const n = state.gamesPlayed || 0;
+  setText(root, '.games-played', n > 0 ? `${n} jeu${n > 1 ? 'x' : ''} joué${n > 1 ? 's' : ''}` : '');
 
   switch (state.screen) {
     case 'idle':
       $('#idle-text').textContent = state.gameName
         ? `${state.emoji} ${state.gameName} — préparation de la partie…`
-        : TV_APP
-          ? 'Sur le téléphone : ouvrez Mimes ou Pictionnary puis touchez l\'icône TV 📺'
-          : 'En attente de la partie…';
+        : state.sessionName
+          ? `« ${state.sessionName} » — choisissez un jeu sur le téléphone`
+          : TV_APP
+            ? 'Sur le téléphone : ouvrez Mimes ou Pictionnary puis touchez l\'icône TV 📺'
+            : 'En attente de la partie…';
       break;
     case 'ready':
       setText(root, '.performer', state.performerName
@@ -73,8 +78,17 @@ function render(next) {
     case 'results':
       renderResults(root);
       break;
+    case 'scoreboard':
+      fillRanking($('.totals-ranking', root), ranked(state.totals));
+      $('.next-game', root).textContent = state.gameName
+        ? `Jeu : ${state.emoji} ${state.gameName}`
+        : 'Choisissez le prochain jeu sur le téléphone';
+      break;
+    case 'podium':
+      renderPodium(root);
+      break;
   }
-  if (state.screen !== 'results') renderScores(root);
+  renderScores(root);
   tick();
 }
 
@@ -111,23 +125,76 @@ function renderScores(root) {
   }));
 }
 
-function renderResults(root) {
-  const ranked = [...(state.scores || [])].sort((a, b) => b.points - a.points);
-  const medals = ['🥇', '🥈', '🥉'];
-  const top = ranked[0];
-  const tie = ranked.length > 1 && top && ranked[1].points === top.points;
-  $('.winner', root).textContent = !top || top.points <= 0 ? 'Fin du jeu'
-    : tie ? '🤝 Égalité !' : `🏆 ${top.name} gagne !`;
-  $('.ranking', root).replaceChildren(...ranked.map((s, i) => {
+const MEDALS = ['🥇', '🥈', '🥉'];
+
+function ranked(scores) {
+  return [...(scores || [])].sort((a, b) => b.points - a.points);
+}
+
+function points(p) {
+  return `${p} pt${Math.abs(p) > 1 ? 's' : ''}`;
+}
+
+/** Titre du gagnant (ou égalité) d'un classement déjà trié. */
+function winnerTitle(list, label, fallback) {
+  const top = list[0];
+  if (!top || top.points <= 0) return fallback;
+  if (list.length > 1 && list[1].points === top.points) return '🤝 Égalité !';
+  return `🏆 ${label} : ${top.name}`;
+}
+
+/** Liste classée ; [offset] = rang du premier élément (pour la suite du podium). */
+function fillRanking(ol, list, offset = 0) {
+  if (!ol) return;
+  ol.replaceChildren(...list.map((s, i) => {
     const li = document.createElement('li');
     li.style.setProperty('--c', s.color);
     const name = document.createElement('span');
-    name.textContent = `${medals[i] || (i + 1) + '.'} ${s.name}`;
+    name.textContent = `${MEDALS[i + offset] || (i + offset + 1) + '.'} ${s.name}`;
     const pts = document.createElement('span');
-    pts.textContent = `${s.points} pt${Math.abs(s.points) > 1 ? 's' : ''}`;
+    pts.textContent = points(s.points);
     li.append(name, pts);
     return li;
   }));
+}
+
+function renderResults(root) {
+  const game = ranked(state.scores);
+  $('.winner', root).textContent = winnerTitle(game, 'Vainqueur', 'Fin du jeu');
+  fillRanking($('.game-ranking', root), game);
+  // Classement de la partie : seulement si d'autres jeux ont déjà été joués (sinon identique).
+  const showTotals = (state.gamesPlayed || 0) > 0 && (state.totals || []).length > 0;
+  $('.totals-column', root).style.display = showTotals ? '' : 'none';
+  root.classList.toggle('with-totals', showTotals);
+  if (showTotals) fillRanking($('.totals-ranking', root), ranked(state.totals));
+}
+
+function renderPodium(root) {
+  const list = ranked(state.totals);
+  $('.winner', root).textContent = winnerTitle(list, 'Grand vainqueur', 'Fin de la partie');
+  // Ordre visuel : 2e, 1er, 3e
+  const steps = [1, 0, 2].filter(i => i < list.length);
+  $('.podium', root).replaceChildren(...steps.map(i => {
+    const s = list[i];
+    const step = document.createElement('div');
+    step.className = `step place-${i + 1}`;
+    step.style.setProperty('--c', s.color);
+    const name = document.createElement('div');
+    name.className = 'step-name';
+    name.textContent = s.name;
+    const block = document.createElement('div');
+    block.className = 'step-block';
+    const medal = document.createElement('div');
+    medal.className = 'step-medal';
+    medal.textContent = MEDALS[i];
+    const pts = document.createElement('div');
+    pts.className = 'step-points';
+    pts.textContent = points(s.points);
+    block.append(medal, pts);
+    step.append(name, block);
+    return step;
+  }));
+  fillRanking($('.rest-ranking', root), list.slice(3), 3);
 }
 
 // ---------------------------------------------------------------------------
@@ -157,10 +224,16 @@ const DEMO_SCORES = [
   { name: 'Les Bleus', color: '#64B5F6', points: 6 },
   { name: 'Les Verts', color: '#81C784', points: 2 }
 ];
+const DEMO_TOTALS = [
+  { name: 'Les Rouges', color: '#E57373', points: 14 },
+  { name: 'Les Bleus', color: '#64B5F6', points: 17 },
+  { name: 'Les Verts', color: '#81C784', points: 9 },
+  { name: 'Les Jaunes', color: '#FFD54F', points: 5 }
+];
 const DEMO_BASE = {
   gameName: 'Mimes', emoji: '🎭', verb: 'mime', teamName: 'Les Bleus', teamColor: '#64B5F6',
   performerName: 'Léa', round: 1, totalRounds: 2, turnSeconds: 60, turnFound: 2, turnPassed: 1,
-  scores: DEMO_SCORES
+  scores: DEMO_SCORES, sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2
 };
 const DEMO_STATES = [
   { screen: 'idle' },
@@ -168,7 +241,9 @@ const DEMO_STATES = [
   Object.assign({}, DEMO_BASE, { screen: 'playing', card: 'Avoir un poil dans la main', level: 2, remainingMillis: 42000, running: true }),
   Object.assign({}, DEMO_BASE, { screen: 'playing', card: 'Girafe', level: 1, remainingMillis: 6000, running: true }),
   Object.assign({}, DEMO_BASE, { screen: 'timeUp', card: 'Girafe', level: 1 }),
-  Object.assign({}, DEMO_BASE, { screen: 'results' })
+  Object.assign({}, DEMO_BASE, { screen: 'results' }),
+  { screen: 'scoreboard', sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2 },
+  { screen: 'podium', sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 4 }
 ];
 
 function startDemo() {
