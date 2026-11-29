@@ -1,8 +1,17 @@
-# FamilyGames TV — receiver Google Cast
+# FamilyGames TV — page affichée par la télé
 
-Page web affichée par le Chromecast pendant Mimes et Pictionnary : carte en grand, chrono, scores.
-Le téléphone envoie l'état du jeu (`TvState`, voir `app/src/main/java/com/example/familygames/cast/TvProtocol.kt`)
-sur le canal `urn:x-cast:com.example.familygames` ; cette page ne fait que l'afficher.
+Page web affichée par la télé pendant Mimes et Pictionnary : carte en grand, chrono, scores.
+Le téléphone envoie l'état du jeu (`TvState`, voir `app/src/main/java/com/example/familygames/cast/TvProtocol.kt`) ;
+cette page ne fait que l'afficher. Elle sert dans deux modes :
+- **Google Cast** : hébergée sur GitHub Pages, messages reçus sur le canal `urn:x-cast:com.example.familygames` ;
+- **Mode télé** (Android TV sans Cast utilisable, ex. Freebox Player POP) : embarquée dans l'APK et ouverte par
+  `TvActivity`, qui appelle `window.familyGamesRender(state)`.
+
+## Mode télé : installation sur une Android TV (une seule fois)
+1. Télé : Paramètres > Préférences de l'appareil > À propos > appuyer 7 fois sur « Build »,
+   puis Options pour les développeurs > activer « Débogage USB ».
+2. PC : `adb connect <ip-de-la-télé>:5555` (accepter l'autorisation sur la télé), puis `adb install -r app-debug.apk`.
+3. Télé : ouvrir FamilyGames dans les applications. Téléphone (même Wi-Fi) : Mimes / Pictionnary → icône TV.
 
 ## Tester dans un navigateur
 Ouvrir `index.html?demo` dans Chrome : touches 1 à 6 (ou clic) pour parcourir les écrans, P pour pause.

@@ -1,9 +1,13 @@
 /*
- * FamilyGames TV — receiver Google Cast (CAF v3).
+ * FamilyGames TV — page affichée par la télé.
  *
- * Le téléphone envoie un objet TvState (voir app/.../cast/TvProtocol.kt) sur le canal
- * NAMESPACE à chaque changement significatif. Cette page ne fait qu'afficher cet état ;
- * seul le chrono est décompté localement entre deux messages.
+ * Deux modes :
+ *  - receiver Google Cast (CAF v3), hébergé sur GitHub Pages : TvState reçu sur le canal NAMESPACE ;
+ *  - Mode télé : page embarquée dans l'APK et ouverte par TvActivity (Android TV), qui appelle
+ *    window.familyGamesRender(state) (détecté via l'objet window.FamilyGamesTv injecté par l'appli).
+ *
+ * Le téléphone envoie un objet TvState (voir app/.../cast/TvProtocol.kt) à chaque changement
+ * significatif. Cette page ne fait qu'afficher cet état ; seul le chrono est décompté localement.
  *
  * Mode démo hors Chromecast : ouvrir index.html?demo puis touches 1 à 6 (ou clic) pour
  * parcourir des états factices.
@@ -11,6 +15,7 @@
 'use strict';
 
 const NAMESPACE = 'urn:x-cast:com.example.familygames';
+const TV_APP = typeof window.FamilyGamesTv !== 'undefined';
 
 let state = { screen: 'idle' };
 let deadline = 0;      // performance.now() à laquelle le chrono atteint 0
@@ -47,7 +52,9 @@ function render(next) {
     case 'idle':
       $('#idle-text').textContent = state.gameName
         ? `${state.emoji} ${state.gameName} — préparation de la partie…`
-        : 'En attente de la partie…';
+        : TV_APP
+          ? 'Sur le téléphone : ouvrez Mimes ou Pictionnary puis touchez l\'icône TV 📺'
+          : 'En attente de la partie…';
       break;
     case 'ready':
       setText(root, '.performer', state.performerName
@@ -198,7 +205,12 @@ function startCast() {
   context.start(options);
 }
 
-if (new URLSearchParams(location.search).has('demo') || typeof cast === 'undefined') {
+// Mode télé : point d'entrée appelé par TvActivity.
+window.familyGamesRender = render;
+
+if (TV_APP) {
+  render({ screen: 'idle' });
+} else if (new URLSearchParams(location.search).has('demo') || typeof cast === 'undefined') {
   startDemo();
 } else {
   startCast();

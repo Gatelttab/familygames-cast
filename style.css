@@ -41,7 +41,7 @@ html, body {
 #screen-idle { align-items: center; justify-content: center; gap: 4vh; }
 .logo { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 14vh; }
 .logo span { color: var(--seed); }
-.subtitle { font-size: 5vh; color: var(--muted); }
+.subtitle { font-size: 5vh; color: var(--muted); text-align: center; max-width: 80vw; }
 
 /* Annonce */
 .team-badge {
