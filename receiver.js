@@ -9,8 +9,8 @@
  * Le téléphone envoie un objet TvState (voir app/.../cast/TvProtocol.kt) à chaque changement
  * significatif. Cette page ne fait qu'afficher cet état ; seul le chrono est décompté localement.
  *
- * Mode démo hors Chromecast : ouvrir index.html?demo puis touches 1 à 6 (ou clic) pour
- * parcourir des états factices.
+ * Mode démo hors Chromecast : ouvrir index.html?demo puis touches 1 à 8 (ou clic) pour
+ * parcourir des états factices ; index.html?demo=N ouvre directement l'écran N.
  */
 'use strict';
 
@@ -33,15 +33,91 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
 function setText(root, sel, text) {
-  $$(sel, root).forEach(el => { el.textContent = text; });
+  $$(sel, root).forEach(el => emojify(el, text));
 }
+
+// ---------------------------------------------------------------------------
+// Emojis en images (Twemoji, CC-BY 4.0) : les anciens Chromecast n'ont pas de police emoji
+// couleur et affichent des carrés vides. Tout emoji affiché doit figurer dans cette table
+// (fichiers dans emoji/) ; les autres restent du texte.
+// ---------------------------------------------------------------------------
+
+const EMOJI = {
+  '🎭': '1f3ad', '🎨': '1f3a8', '🔄': '1f504', '🎯': '1f3af',
+  '✅': '2705', '⏭': '23ed', '⭐': '2b50', '⏸': '23f8', '⏰': '23f0', '📺': '1f4fa',
+  '🥇': '1f947', '🥈': '1f948', '🥉': '1f949', '🏆': '1f3c6', '🤝': '1f91d'
+};
+
+/** Remplace le contenu de [el] par [text], emojis connus remplacés par des images. */
+function emojify(el, text) {
+  const nodes = [];
+  let buffer = '';
+  for (const ch of String(text).replace(/️/g, '')) {
+    const code = EMOJI[ch];
+    if (!code) { buffer += ch; continue; }
+    if (buffer) { nodes.push(document.createTextNode(buffer)); buffer = ''; }
+    const img = document.createElement('img');
+    img.className = 'emoji';
+    img.alt = ch;
+    img.src = `emoji/${code}.svg`;
+    nodes.push(img);
+  }
+  if (buffer) nodes.push(document.createTextNode(buffer));
+  el.replaceChildren(...nodes);
+}
+
+// ---------------------------------------------------------------------------
+// Sons (joués par la télé ; le téléphone se tait quand il diffuse) — Web Audio, sans fichier
+// ---------------------------------------------------------------------------
+
+let audioCtx = null;
+
+function audio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx) audioCtx = new AC();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function tone(freq, at, duration, type, volume) {
+  const ctx = audio();
+  if (!ctx) return;
+  const t = ctx.currentTime + at;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(volume, t + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duration + 0.05);
+}
+
+const sounds = {
+  /** Bip des 5 dernières secondes. */
+  beep() { tone(880, 0, 0.15, 'sine', 0.6); },
+  /** Alarme de fin de chrono (~0,8 s). */
+  timeUp() { [0, 1, 2, 3].forEach(i => tone(i % 2 ? 660 : 990, i * 0.2, 0.18, 'square', 0.3)); }
+};
+
+function playSound(name) {
+  try { sounds[name](); } catch (e) { /* audio indisponible : on ignore */ }
+}
+
+let lastBeep = Infinity; // dernière seconde bipée (décroissante) pendant le tour en cours
 
 // ---------------------------------------------------------------------------
 // Rendu
 // ---------------------------------------------------------------------------
 
 function render(next) {
+  const previousScreen = state.screen;
   state = Object.assign({ screen: 'idle', scores: [], totals: [] }, next);
+  if (previousScreen === 'playing' && state.screen === 'timeUp') playSound('timeUp');
   const screenId = 'screen-' + state.screen;
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === screenId));
   const root = document.getElementById(screenId) || document.getElementById('screen-idle');
@@ -61,13 +137,13 @@ function render(next) {
 
   switch (state.screen) {
     case 'idle':
-      $('#idle-text').textContent = state.gameName
+      emojify($('#idle-text'), state.gameName
         ? `${state.emoji} ${state.gameName} — préparation de la partie…`
         : state.sessionName
           ? `« ${state.sessionName} » — choisissez un jeu sur le téléphone`
           : TV_APP
             ? 'Sur le téléphone : ouvrez Mimes ou Pictionnary puis touchez l\'icône TV 📺'
-            : 'En attente de la partie…';
+            : 'En attente de la partie…');
       break;
     case 'ready':
       setText(root, '.performer', state.performerName
@@ -76,7 +152,7 @@ function render(next) {
       break;
     case 'playing':
       setText(root, '.performer', state.performerName || '');
-      setText(root, '.level', '★'.repeat(Math.max(1, Math.min(3, state.level || 1))));
+      setText(root, '.level', '⭐'.repeat(Math.max(1, Math.min(3, state.level || 1))));
       fillCard($('.card', root), state.card);
       root.classList.toggle('paused', !state.running);
       break;
@@ -88,9 +164,9 @@ function render(next) {
       break;
     case 'scoreboard':
       fillRanking($('.totals-ranking', root), ranked(state.totals));
-      $('.next-game', root).textContent = state.gameName
+      emojify($('.next-game', root), state.gameName
         ? `Jeu : ${state.emoji} ${state.gameName}`
-        : 'Choisissez le prochain jeu sur le téléphone';
+        : 'Choisissez le prochain jeu sur le téléphone');
       break;
     case 'podium':
       renderPodium(root);
@@ -103,7 +179,7 @@ function render(next) {
 function counters() {
   const f = state.turnFound || 0;
   const p = state.turnPassed || 0;
-  return `✓ ${f} trouvée${f > 1 ? 's' : ''} · ⏭ ${p} passée${p > 1 ? 's' : ''}`;
+  return `✅ ${f} trouvée${f > 1 ? 's' : ''} · ⏭ ${p} passée${p > 1 ? 's' : ''}`;
 }
 
 function fillCard(el, text, small) {
@@ -158,7 +234,7 @@ function fillRanking(ol, list, offset = 0) {
     const li = document.createElement('li');
     li.style.setProperty('--c', s.color);
     const name = document.createElement('span');
-    name.textContent = `${MEDALS[i + offset] || (i + offset + 1) + '.'} ${s.name}`;
+    emojify(name, `${MEDALS[i + offset] || (i + offset + 1) + '.'} ${s.name}`);
     const pts = document.createElement('span');
     pts.textContent = points(s.points);
     li.append(name, pts);
@@ -168,7 +244,7 @@ function fillRanking(ol, list, offset = 0) {
 
 function renderResults(root) {
   const game = ranked(state.scores);
-  $('.winner', root).textContent = winnerTitle(game, 'Vainqueur', 'Fin du jeu');
+  emojify($('.winner', root), winnerTitle(game, 'Vainqueur', 'Fin du jeu'));
   fillRanking($('.game-ranking', root), game);
   // Classement de la partie : seulement si d'autres jeux ont déjà été joués (sinon identique).
   const showTotals = (state.gamesPlayed || 0) > 0 && (state.totals || []).length > 0;
@@ -179,7 +255,7 @@ function renderResults(root) {
 
 function renderPodium(root) {
   const list = ranked(state.totals);
-  $('.winner', root).textContent = winnerTitle(list, 'Grand vainqueur', 'Fin de la partie');
+  emojify($('.winner', root), winnerTitle(list, 'Grand vainqueur', 'Fin de la partie'));
   // Ordre visuel : 2e, 1er, 3e
   const steps = [1, 0, 2].filter(i => i < list.length);
   $('.podium', root).replaceChildren(...steps.map(i => {
@@ -194,7 +270,7 @@ function renderPodium(root) {
     block.className = 'step-block';
     const medal = document.createElement('div');
     medal.className = 'step-medal';
-    medal.textContent = MEDALS[i];
+    emojify(medal, MEDALS[i]);
     const pts = document.createElement('div');
     pts.className = 'step-points';
     pts.textContent = points(s.points);
@@ -215,6 +291,16 @@ function tick() {
   const seconds = Math.ceil(ms / 1000);
   timer.textContent = seconds;
   timer.classList.toggle('warning', seconds <= 5);
+
+  // Bips des 5 dernières secondes (une fois par seconde, même après une resynchronisation)
+  if (state.screen === 'playing' && state.running && seconds >= 1 && seconds <= 5) {
+    if (seconds < lastBeep) {
+      lastBeep = seconds;
+      playSound('beep');
+    }
+  } else if (state.screen !== 'playing' || seconds > 5) {
+    lastBeep = Infinity;
+  }
 }
 
 function loop() {
@@ -273,7 +359,8 @@ function startDemo() {
     }
   });
   document.addEventListener('click', () => show(index + 1));
-  show(0);
+  // index.html?demo=6 : ouvre directement le 6e écran (captures d'écran)
+  show((parseInt(new URLSearchParams(location.search).get('demo'), 10) || 1) - 1);
 }
 
 function startCast() {
@@ -287,6 +374,9 @@ function startCast() {
   });
   context.start(options);
 }
+
+// Emojis du HTML statique
+$$('[data-emojify]').forEach(el => emojify(el, el.textContent));
 
 // Mode télé : point d'entrée appelé par TvActivity.
 window.familyGamesRender = render;

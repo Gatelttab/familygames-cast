@@ -14,7 +14,8 @@ cette page ne fait que l'afficher. Elle sert dans deux modes :
 3. Télé : ouvrir FamilyGames dans les applications. Téléphone (même Wi-Fi) : Mimes / Pictionnary → icône TV.
 
 ## Tester dans un navigateur
-Ouvrir `index.html?demo` dans Chrome : touches 1 à 6 (ou clic) pour parcourir les écrans, P pour pause.
+Ouvrir `index.html?demo` dans Chrome : touches 1 à 8 (ou clic) pour parcourir les écrans, P pour pause.
+`index.html?demo=N` ouvre directement l'écran N.
 
 ## Mise en service (une seule fois)
 1. **Héberger** ce dossier en HTTPS (GitHub Pages d'un dépôt public, Firebase Hosting…).
@@ -38,3 +39,15 @@ Avec le Chromecast enregistré (étape 3) : Chrome → `chrome://inspect` → *D
 ## Faire évoluer le format
 Tout champ ajouté à `TvState` doit être géré dans `receiver.js` (`render`). Les valeurs par défaut sont toujours
 envoyées (`encodeDefaults = true`).
+
+## Sons
+Les bips des 5 dernières secondes et l'alarme de fin de chrono sont joués par la télé (Web Audio, sans fichier).
+Pendant la diffusion, le téléphone ne joue plus ces sons et se contente de vibrer (`GameFeedback.soundOnTv`).
+
+## Emojis
+Les anciens Chromecast (ex. 2ᵉ génération) n'ont pas de police emoji : chaque emoji affiché est remplacé par une
+image de `emoji/` (fonction `emojify`, table `EMOJI` dans `receiver.js`). **Nouvel emoji (nouveau jeu…)** : ajouter
+le SVG `https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/<code>.svg` dans `emoji/` et l'entrée dans `EMOJI`.
+
+Images : [Twemoji](https://github.com/jdecked/twemoji) © Twitter, Inc. et contributeurs, licence
+[CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
