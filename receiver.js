@@ -44,7 +44,7 @@ function setText(root, sel, text) {
 
 const EMOJI = {
   '🎭': '1f3ad', '🎨': '1f3a8', '🔄': '1f504', '🎯': '1f3af',
-  '✅': '2705', '⏭': '23ed', '⭐': '2b50', '⏸': '23f8', '⏰': '23f0', '📺': '1f4fa',
+  '✅': '2705', '❌': '274c', '⏭': '23ed', '⭐': '2b50', '⏸': '23f8', '⏰': '23f0', '📺': '1f4fa',
   '🥇': '1f947', '🥈': '1f948', '🥉': '1f949', '🏆': '1f3c6', '🤝': '1f91d'
 };
 
@@ -178,8 +178,13 @@ function render(next) {
 
 function counters() {
   const f = state.turnFound || 0;
+  const m = state.turnMissed || 0;
   const p = state.turnPassed || 0;
-  return `✅ ${f} trouvée${f > 1 ? 's' : ''} · ⏭ ${p} passée${p > 1 ? 's' : ''}`;
+  const s = n => (n > 1 ? 's' : '');
+  const parts = [`✅ ${f} trouvée${s(f)}`];
+  if (state.canMiss) parts.push(`❌ ${m} ratée${s(m)}`);
+  parts.push(`⏭ ${p} passée${s(p)}`);
+  return parts.join(' · ');
 }
 
 function fillCard(el, text, small) {
@@ -203,7 +208,7 @@ function renderScores(root) {
     const name = document.createElement('span');
     name.textContent = s.name;
     const pts = document.createElement('b');
-    pts.textContent = s.points;
+    pts.textContent = fmt(s.points);
     div.append(name, pts);
     return div;
   }));
@@ -215,8 +220,14 @@ function ranked(scores) {
   return [...(scores || [])].sort((a, b) => b.points - a.points);
 }
 
+/** 6.5 → « 6,5 » (demi-points : « Passer » coûte 0,5 point). */
+function fmt(p) {
+  const n = Number(p) || 0;
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+}
+
 function points(p) {
-  return `${p} pt${Math.abs(p) > 1 ? 's' : ''}`;
+  return `${fmt(p)} pt${Math.abs(p) >= 2 ? 's' : ''}`;
 }
 
 /** Titre du gagnant (ou égalité) d'un classement déjà trié. */
@@ -315,7 +326,7 @@ requestAnimationFrame(loop);
 
 const DEMO_SCORES = [
   { name: 'Les Rouges', color: '#E57373', points: 4 },
-  { name: 'Les Bleus', color: '#64B5F6', points: 6 },
+  { name: 'Les Bleus', color: '#64B5F6', points: 6.5 },
   { name: 'Les Verts', color: '#81C784', points: 2 }
 ];
 const DEMO_TOTALS = [
@@ -327,6 +338,7 @@ const DEMO_TOTALS = [
 const DEMO_BASE = {
   gameName: 'Mimes', emoji: '🎭', verb: 'mime', teamName: 'Les Bleus', teamColor: '#64B5F6',
   performerName: 'Léa', round: 1, totalRounds: 2, turnSeconds: 60, turnFound: 2, turnPassed: 1,
+  turnMissed: 1, canMiss: true,
   scores: DEMO_SCORES, sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2
 };
 const DEMO_STATES = [
