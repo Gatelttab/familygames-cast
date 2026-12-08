@@ -14,7 +14,7 @@ cette page ne fait que l'afficher. Elle sert dans deux modes :
 3. Télé : ouvrir FamilyGames dans les applications. Téléphone (même Wi-Fi) : Mimes / Pictionnary → icône TV.
 
 ## Tester dans un navigateur
-Ouvrir `index.html?demo` dans Chrome : touches 1 à 8 (ou clic) pour parcourir les écrans, P pour pause.
+Ouvrir `index.html?demo` dans Chrome : touches 1 à 9 (ou clic) pour parcourir les écrans, P pour pause.
 `index.html?demo=N` ouvre directement l'écran N.
 
 ## Mise en service (une seule fois)
@@ -35,6 +35,10 @@ Lancer Mimes ou Pictionnary → icône Cast dans la barre du haut (visible si un
 
 ## Déboguer
 Avec le Chromecast enregistré (étape 3) : Chrome → `chrome://inspect` → *Devices* → inspecter la page du receiver.
+
+## Écrans
+`idle`, `ready`, `playing`, `timeUp`, `results`, `scoreboard`, `podium` (Mimes / Pictionnary et partie) et
+`question` (Contrario : lecteur + intitulé de la carte seulement, jamais les indices ni la solution).
 
 ## Faire évoluer le format
 Tout champ ajouté à `TvState` doit être géré dans `receiver.js` (`render`). Les valeurs par défaut sont toujours

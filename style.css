@@ -88,6 +88,10 @@ html, body {
 }
 .paused .pause-overlay { display: flex; }
 
+/* Contrario : intitulé de la carte */
+.card-count { color: var(--muted); }
+.reader { font-family: 'Fredoka', sans-serif; font-size: 6vh; }
+
 .big-title { font-family: 'Fredoka', sans-serif; font-weight: 700; font-size: 11vh; }
 
 /* Scores */

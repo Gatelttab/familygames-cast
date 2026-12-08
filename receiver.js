@@ -9,7 +9,7 @@
  * Le téléphone envoie un objet TvState (voir app/.../cast/TvProtocol.kt) à chaque changement
  * significatif. Cette page ne fait qu'afficher cet état ; seul le chrono est décompté localement.
  *
- * Mode démo hors Chromecast : ouvrir index.html?demo puis touches 1 à 8 (ou clic) pour
+ * Mode démo hors Chromecast : ouvrir index.html?demo puis touches 1 à 9 (ou clic) pour
  * parcourir des états factices ; index.html?demo=N ouvre directement l'écran N.
  */
 'use strict';
@@ -43,7 +43,7 @@ function setText(root, sel, text) {
 // ---------------------------------------------------------------------------
 
 const EMOJI = {
-  '🎭': '1f3ad', '🎨': '1f3a8', '🔄': '1f504', '🎯': '1f3af',
+  '🎭': '1f3ad', '🎨': '1f3a8', '🔄': '1f504', '🎯': '1f3af', '📖': '1f4d6',
   '✅': '2705', '❌': '274c', '⏭': '23ed', '⭐': '2b50', '⏸': '23f8', '⏰': '23f0', '📺': '1f4fa',
   '🥇': '1f947', '🥈': '1f948', '🥉': '1f949', '🏆': '1f3c6', '🤝': '1f91d'
 };
@@ -171,6 +171,18 @@ function render(next) {
     case 'podium':
       renderPodium(root);
       break;
+    case 'question': {
+      // Contrario : seul l'intitulé est envoyé par le téléphone (jamais les indices ni la solution)
+      const reader = state.performerName;
+      emojify($('.reader', root), reader
+        ? `📖 ${reader} ${state.card ? 'lit la carte' : 'tire une carte…'}`
+        : '📖 Nouvelle carte…');
+      setText(root, '.card-count', state.totalCards > 0
+        ? `Carte ${state.cardNumber} / ${state.totalCards}`
+        : `Carte ${state.cardNumber || 1}`);
+      fillCard($('.card', root), state.card);
+      break;
+    }
   }
   renderScores(root);
   tick();
@@ -349,6 +361,10 @@ const DEMO_STATES = [
   Object.assign({}, DEMO_BASE, { screen: 'timeUp', card: 'Girafe', level: 1 }),
   Object.assign({}, DEMO_BASE, { screen: 'results' }),
   { screen: 'scoreboard', sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2 },
+  { screen: 'question', gameName: 'Contrario', emoji: '🔄', performerName: 'Léa', card: 'La laide en forêt assoupie',
+    cardNumber: 3, totalCards: 20, scores: DEMO_SCORES, sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2 },
+  { screen: 'question', gameName: 'Contrario', emoji: '🔄', performerName: 'Hugo', card: null,
+    cardNumber: 4, totalCards: 0, scores: DEMO_SCORES, sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2 },
   { screen: 'podium', sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 4 }
 ];
 
