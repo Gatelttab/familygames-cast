@@ -45,8 +45,12 @@ function setText(root, sel, text) {
 const EMOJI = {
   '🎭': '1f3ad', '🎨': '1f3a8', '🔄': '1f504', '🎯': '1f3af', '📖': '1f4d6',
   '✅': '2705', '❌': '274c', '⏭': '23ed', '⭐': '2b50', '⏸': '23f8', '⏰': '23f0', '📺': '1f4fa',
-  '🥇': '1f947', '🥈': '1f948', '🥉': '1f949', '🏆': '1f3c6', '🤝': '1f91d'
+  '🥇': '1f947', '🥈': '1f948', '🥉': '1f949', '🏆': '1f3c6', '🤝': '1f91d',
+  '🎩': '1f3a9', '🗣': '1f5e3', '☝': '261d'
 };
+
+/** Verbe à l'infinitif pour l'annonce du tour (« C'est à Léa de mimer ! »). */
+const VERBS = { mime: 'mimer', dessine: 'dessiner', devine: 'faire deviner' };
 
 /** Remplace le contenu de [el] par [text], emojis connus remplacés par des images. */
 function emojify(el, text) {
@@ -128,7 +132,8 @@ function render(next) {
   deadline = performance.now() + frozenMillis;
 
   setText(root, '.game', `${state.emoji || ''} ${state.gameName || ''}`.trim());
-  setText(root, '.round', state.totalRounds > 1 ? `Manche ${state.round} / ${state.totalRounds}` : '');
+  setText(root, '.round', state.roundTitle
+    || (state.totalRounds > 1 ? `Manche ${state.round} / ${state.totalRounds}` : ''));
   setText(root, '.team-name', state.teamName || '');
   setText(root, '.counters', counters());
   setText(root, '.session-name', state.sessionName || '');
@@ -142,17 +147,18 @@ function render(next) {
         : state.sessionName
           ? `« ${state.sessionName} » — choisissez un jeu sur le téléphone`
           : TV_APP
-            ? 'Sur le téléphone : ouvrez Mimes ou Pictionnary puis touchez l\'icône TV 📺'
+            ? 'Sur le téléphone : ouvrez un jeu puis touchez l\'icône TV 📺'
             : 'En attente de la partie…');
       break;
     case 'ready':
       setText(root, '.performer', state.performerName
-        ? `C'est à ${state.performerName} de ${state.verb === 'mime' ? 'mimer' : 'dessiner'} !`
+        ? `C'est à ${state.performerName} de ${VERBS[state.verb] || 'jouer'} !`
         : 'À vous de jouer !');
       break;
     case 'playing':
       setText(root, '.performer', state.performerName || '');
-      setText(root, '.level', '⭐'.repeat(Math.max(1, Math.min(3, state.level || 1))));
+      // Chapeau ! : consigne de la manche à la place des étoiles
+      setText(root, '.level', state.roundTitle || '⭐'.repeat(Math.max(1, Math.min(3, state.level || 1))));
       fillCard($('.card', root), state.card);
       root.classList.toggle('paused', !state.running);
       break;
@@ -196,6 +202,7 @@ function counters() {
   const parts = [`✅ ${f} trouvée${s(f)}`];
   if (state.canMiss) parts.push(`❌ ${m} ratée${s(m)}`);
   parts.push(`⏭ ${p} passée${s(p)}`);
+  if (state.roundTitle) parts.push(`🎩 ${state.cardsLeft || 0} dans le chapeau`);
   return parts.join(' · ');
 }
 
@@ -353,6 +360,10 @@ const DEMO_BASE = {
   turnMissed: 1, canMiss: true,
   scores: DEMO_SCORES, sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2
 };
+const DEMO_CHAPEAU = Object.assign({}, DEMO_BASE, {
+  gameName: 'Chapeau !', emoji: '🎩', verb: 'devine', round: 2, totalRounds: 3, turnSeconds: 30,
+  roundTitle: 'Manche 2 / 3 · ☝️ Un seul mot', cardsLeft: 17, turnFound: 3, turnPassed: 1, turnMissed: 0, canMiss: false
+});
 const DEMO_STATES = [
   { screen: 'idle' },
   Object.assign({}, DEMO_BASE, { screen: 'ready', level: 2 }),
@@ -365,6 +376,8 @@ const DEMO_STATES = [
     cardNumber: 3, totalCards: 20, scores: DEMO_SCORES, sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2 },
   { screen: 'question', gameName: 'Contrario', emoji: '🔄', performerName: 'Hugo', card: null,
     cardNumber: 4, totalCards: 0, scores: DEMO_SCORES, sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 2 },
+  Object.assign({}, DEMO_CHAPEAU, { screen: 'ready', round: 1, roundTitle: 'Manche 1 / 3 · 🗣️ Décrire', cardsLeft: 40 }),
+  Object.assign({}, DEMO_CHAPEAU, { screen: 'playing', card: 'Victor Hugo', remainingMillis: 21000, running: true }),
   { screen: 'podium', sessionName: 'Soirée jeux', totals: DEMO_TOTALS, gamesPlayed: 4 }
 ];
 
