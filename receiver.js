@@ -201,7 +201,8 @@ function counters() {
   const s = n => (n > 1 ? 's' : '');
   const parts = [`✅ ${f} trouvée${s(f)}`];
   if (state.canMiss) parts.push(`❌ ${m} ratée${s(m)}`);
-  parts.push(`⏭ ${p} passée${s(p)}`);
+  // Chapeau ! : pas de « Passer » en manche 1
+  if (!(state.roundTitle && state.round === 1)) parts.push(`⏭ ${p} passée${s(p)}`);
   if (state.roundTitle) parts.push(`🎩 ${state.cardsLeft || 0} dans le chapeau`);
   return parts.join(' · ');
 }
